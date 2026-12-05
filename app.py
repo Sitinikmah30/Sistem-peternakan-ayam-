@@ -267,3 +267,58 @@ except Exception as e:
 
 st.divider()
 st.caption("Farm Management System | PostgreSQL + Streamlit")
+st.divider()
+st.subheader("📥 Download Laporan Data Peternakan")
+
+menu_download = st.selectbox(
+    "Pilih data yang ingin diunduh",
+    [
+        "Data Kandang",
+        "Data Ayam",
+        "Data Pakan",
+        "Pemberian Pakan",
+        "Produksi Telur",
+        "Data Pelanggan",
+        "Penjualan",
+        "Pengeluaran"
+    ]
+)
+
+query_download = {
+    "Data Kandang": "SELECT * FROM kandang",
+    "Data Ayam": "SELECT * FROM ayam",
+    "Data Pakan": "SELECT * FROM pakan",
+    "Pemberian Pakan": "SELECT * FROM pemberian_pakan",
+    "Produksi Telur": "SELECT * FROM produksi_telur",
+    "Data Pelanggan": "SELECT * FROM pelanggan",
+    "Penjualan": "SELECT * FROM penjualan",
+    "Pengeluaran": "SELECT * FROM pengeluaran"
+}
+
+df_download = get_data(query_download[menu_download])
+
+nama_file = menu_download.lower().replace(" ", "_")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.download_button(
+        label="📄 Download CSV",
+        data=df_download.to_csv(index=False).encode("utf-8"),
+        file_name=f"{nama_file}.csv",
+        mime="text/csv"
+    )
+
+with col2:
+    import io
+
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        df_download.to_excel(writer, index=False, sheet_name="Laporan")
+
+    st.download_button(
+        label="📊 Download Excel",
+        data=buffer.getvalue(),
+        file_name=f"{nama_file}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
