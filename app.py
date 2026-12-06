@@ -4,7 +4,7 @@ import psycopg
 import io
 
 # ==========================================
-# 1. KONFIGURASI APLIKASI
+# 1. KONFIGURASI
 # ==========================================
 
 st.set_page_config(
@@ -15,95 +15,139 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. DESAIN PREMIUM DARK
+# 2. TEMA PREMIUM NATURAL
 # ==========================================
 
 st.markdown("""
 <style>
 .stApp {
-    background: #0B1220;
-    color: #F1F5F9;
+    background: #F6F4EC;
+    color: #34483A;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
 }
 
 [data-testid="stSidebar"] {
-    background: #111C2E;
-    border-right: 1px solid #25344A;
+    background: #E9EDE3;
+    border-right: 1px solid #D9E1D3;
 }
 
 [data-testid="stSidebar"] * {
-    color: #E2E8F0;
+    color: #34483A;
 }
 
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
+    max-width: 1500px;
 }
 
 h1, h2, h3 {
-    color: #F8FAFC;
-    font-weight: 700;
+    color: #344F3B !important;
+    font-weight: 750 !important;
 }
 
 p, label {
-    color: #CBD5E1;
+    color: #647568;
 }
 
 .metric-card {
-    background: linear-gradient(135deg, #17263B, #132D32);
-    border: 1px solid #294653;
-    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E9DF;
+    border-radius: 18px;
     padding: 22px;
-    min-height: 130px;
-}
-
-.metric-label {
-    color: #AAB9CA;
-    font-size: 13px;
-}
-
-.metric-value {
-    color: #FFFFFF;
-    font-size: 29px;
-    font-weight: 800;
-    margin-top: 8px;
+    min-height: 145px;
+    box-shadow: 0 3px 12px rgba(52,79,59,0.04);
 }
 
 .metric-icon {
-    font-size: 23px;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.metric-label {
+    color: #829084;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.metric-value {
+    color: #344F3B;
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
 }
 
 .section-card {
-    background: #111C2E;
-    border: 1px solid #25344A;
-    border-radius: 15px;
-    padding: 20px;
+    background: #FFFFFF;
+    border: 1px solid #E5E9DF;
+    border-radius: 17px;
+    padding: 22px;
     margin-bottom: 15px;
 }
 
-.stButton > button {
-    background: #0D9488;
+.info-card {
+    background: #E8EFE4;
+    border-radius: 15px;
+    padding: 18px;
+}
+
+.stButton > button,
+.stDownloadButton > button {
+    background: #55765B;
     color: white;
     border: none;
-    border-radius: 9px;
-    font-weight: 600;
-}
-
-.stButton > button:hover {
-    background: #0F766E;
-    color: white;
-}
-
-[data-testid="stDataFrame"] {
-    border: 1px solid #25344A;
     border-radius: 10px;
+    font-weight: 650;
 }
 
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #3F6248;
+    color: white;
+    border: none;
+}
+
+div[data-testid="stDataFrame"] {
+    background: white;
+    border: 1px solid #E5E9DF;
+    border-radius: 12px;
+    padding: 5px;
+}
+
+.stSelectbox > div > div {
+    background: white;
+    border-radius: 9px;
+}
+
+hr {
+    border-color: #DDE4D8;
+}
+
+[data-testid="stMetric"] {
+    background: white;
+    padding: 16px;
+    border: 1px solid #E5E9DF;
+    border-radius: 13px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #42664A;
+}
+
+footer {
+    visibility: hidden;
+}
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==========================================
-# 3. KONEKSI DATABASE NEON
+# 3. KONEKSI DATABASE
 # ==========================================
 
 def get_data(sql, params=None):
@@ -118,18 +162,43 @@ def get_data(sql, params=None):
     return pd.DataFrame(rows, columns=columns)
 
 
+def rupiah(nilai):
+    return "Rp " + f"{nilai:,.0f}".replace(",", ".")
+
+
+def metric_card(icon, label, value):
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-icon">{icon}</div>
+        <div class="metric-label">{label}</div>
+        <div class="metric-value">{value}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def show_table(df):
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+
 # ==========================================
-# 4. HEADER SIDEBAR
+# 4. SIDEBAR
 # ==========================================
 
 with st.sidebar:
+
     st.markdown("""
-    <div style="padding:12px 0 25px 0;">
-        <div style="font-size:35px;">🐔</div>
-        <div style="font-size:20px;font-weight:800;color:white;">
+    <div style="padding:15px 5px 25px 5px;">
+        <div style="font-size:40px;">🐔</div>
+        <div style="font-size:21px;font-weight:850;
+        color:#344F3B;">
             POULTRY FARM
         </div>
-        <div style="font-size:10px;letter-spacing:2px;color:#94A3B8;">
+        <div style="font-size:10px;letter-spacing:2px;
+        color:#829084;">
             MANAGEMENT SYSTEM
         </div>
     </div>
@@ -137,8 +206,10 @@ with st.sidebar:
 
     st.divider()
 
+    st.markdown("**MAIN MENU**")
+
     menu = st.radio(
-        "MAIN MENU",
+        "Navigasi",
         [
             "🏠 Dashboard",
             "🏡 Data Kandang",
@@ -150,30 +221,43 @@ with st.sidebar:
             "💰 Penjualan",
             "📊 Pengeluaran",
             "📥 Laporan"
-        ]
+        ],
+        label_visibility="collapsed"
     )
 
     st.divider()
 
-    st.caption("DATABASE STATUS")
-    st.success("Neon PostgreSQL")
-
-    st.caption("PERIODE DATA")
-    st.write("November 2026")
+    st.markdown("""
+    <div class="info-card">
+        <div style="font-size:11px;color:#718273;
+        font-weight:700;">DATABASE STATUS</div>
+        <div style="font-size:14px;font-weight:750;
+        color:#42664A;margin-top:5px;">
+            ● PostgreSQL Connected
+        </div>
+        <div style="font-size:11px;color:#718273;
+        margin-top:12px;">DATA PERIOD</div>
+        <div style="font-weight:700;color:#344F3B;">
+            November 2026
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ==========================================
-# 5. JUDUL HALAMAN
+# 5. HEADER
 # ==========================================
 
 st.markdown("""
 <div style="margin-bottom:25px;">
-    <div style="color:#2DD4BF;font-size:12px;
-    letter-spacing:2px;font-weight:700;">
+    <div style="color:#789078;font-size:12px;
+    letter-spacing:2px;font-weight:800;">
         FARM MANAGEMENT OVERVIEW
     </div>
-    <h1 style="margin:5px 0;">Poultry Dashboard</h1>
-    <p style="color:#94A3B8;">
+    <h1 style="margin:5px 0 3px 0;">
+        Poultry Dashboard
+    </h1>
+    <p style="color:#829084;font-size:14px;">
         Sistem Informasi Manajemen Peternakan Ayam Petelur
     </p>
 </div>
@@ -219,55 +303,50 @@ if menu == "🏠 Dashboard":
     total_pengeluaran = float(pengeluaran.iloc[0]["total"])
     laba = total_penjualan - total_pengeluaran
 
-    def rupiah(nilai):
-        return "Rp " + f"{nilai:,.0f}".replace(",", ".")
-
-    st.subheader("Overview Statistics")
+    st.markdown("### Ringkasan Peternakan")
+    st.caption("Informasi utama operasional peternakan")
 
     c1, c2, c3, c4 = st.columns(4)
 
-    metrics = [
-        (c1, "🐔", "TOTAL AYAM", f"{total_ayam:,}"),
-        (c2, "🏡", "TOTAL KANDANG", f"{total_kandang}"),
-        (c3, "🥚", "TELUR BAIK", f"{telur_baik:,}"),
-        (c4, "💰", "TOTAL PENJUALAN", rupiah(total_penjualan))
-    ]
+    with c1:
+        metric_card("🐔", "TOTAL POPULASI AYAM",
+                    f"{total_ayam:,} ekor")
 
-    for col, icon, label, value in metrics:
-        with col:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-icon">{icon}</div>
-                <div class="metric-label">{label}</div>
-                <div class="metric-value">{value}</div>
-            </div>
-            """, unsafe_allow_html=True)
+    with c2:
+        metric_card("🏡", "JUMLAH KANDANG",
+                    f"{total_kandang} kandang")
+
+    with c3:
+        metric_card("🥚", "TELUR BERKUALITAS",
+                    f"{telur_baik:,} butir")
+
+    with c4:
+        metric_card("💰", "TOTAL PENJUALAN",
+                    rupiah(total_penjualan))
 
     st.write("")
 
     c5, c6, c7 = st.columns(3)
 
-    for col, label, value in [
-        (c5, "TELUR RUSAK", f"{telur_rusak:,}"),
-        (c6, "TOTAL PENGELUARAN", rupiah(total_pengeluaran)),
-        (c7, "SELISIH PENJUALAN - PENGELUARAN", rupiah(laba))
-    ]:
-        with col:
-            st.markdown(f"""
-            <div class="section-card">
-                <div style="color:#94A3B8;font-size:12px;">
-                    {label}
-                </div>
-                <div style="font-size:22px;font-weight:800;
-                color:#2DD4BF;margin-top:8px;">
-                    {value}
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+    with c5:
+        metric_card("🥚", "TELUR RUSAK",
+                    f"{telur_rusak:,} butir")
 
+    with c6:
+        metric_card("📉", "TOTAL PENGELUARAN",
+                    rupiah(total_pengeluaran))
+
+    with c7:
+        metric_card("📈", "SELISIH KEUANGAN",
+                    rupiah(laba))
+
+    st.write("")
     st.divider()
 
-    st.subheader("📈 Grafik Produksi Telur Harian")
+    # GRAFIK PRODUKSI
+
+    st.markdown("### 📈 Analisis Produksi Telur")
+    st.caption("Perkembangan produksi telur berdasarkan tanggal")
 
     grafik = get_data("""
         SELECT
@@ -281,15 +360,20 @@ if menu == "🏠 Dashboard":
 
     if not grafik.empty:
         grafik["tanggal"] = pd.to_datetime(grafik["tanggal"])
+        grafik = grafik.set_index("tanggal")
+
         st.line_chart(
-            grafik.set_index("tanggal")[
-                ["telur_baik", "telur_rusak"]
-            ]
+            grafik[["telur_baik", "telur_rusak"]],
+            color=["#55765B", "#D9A078"]
         )
     else:
         st.info("Belum ada data produksi telur.")
 
-    st.subheader("🏡 Produksi Berdasarkan Kandang")
+    st.write("")
+
+    # PRODUKSI PER KANDANG
+
+    st.markdown("### 🏡 Performa Setiap Kandang")
 
     kandang_chart = get_data("""
         SELECT
@@ -304,8 +388,97 @@ if menu == "🏠 Dashboard":
 
     if not kandang_chart.empty:
         st.bar_chart(
-            kandang_chart.set_index("nama_kandang")
+            kandang_chart.set_index("nama_kandang"),
+            color="#789078"
         )
+
+    st.write("")
+    st.divider()
+
+    # ANALISIS KEUANGAN
+
+    st.markdown("### 💰 Analisis Keuangan")
+    st.caption("Perbandingan penjualan dan pengeluaran harian")
+
+    penjualan_harian = get_data("""
+        SELECT
+            tanggal,
+            SUM(total_harga) AS penjualan
+        FROM penjualan
+        GROUP BY tanggal
+        ORDER BY tanggal
+    """)
+
+    pengeluaran_harian = get_data("""
+        SELECT
+            tanggal,
+            SUM(jumlah) AS pengeluaran
+        FROM pengeluaran
+        GROUP BY tanggal
+        ORDER BY tanggal
+    """)
+
+    if not penjualan_harian.empty or not pengeluaran_harian.empty:
+
+        if not penjualan_harian.empty:
+            penjualan_harian["tanggal"] = pd.to_datetime(
+                penjualan_harian["tanggal"]
+            )
+            penjualan_harian = penjualan_harian.set_index("tanggal")
+
+        if not pengeluaran_harian.empty:
+            pengeluaran_harian["tanggal"] = pd.to_datetime(
+                pengeluaran_harian["tanggal"]
+            )
+            pengeluaran_harian = pengeluaran_harian.set_index("tanggal")
+
+        keuangan = pd.concat(
+            [
+                penjualan_harian,
+                pengeluaran_harian
+            ],
+            axis=1
+        ).fillna(0)
+
+        st.bar_chart(
+            keuangan,
+            color=["#55765B", "#D9A078"]
+        )
+
+    # RINGKASAN PRODUKTIVITAS
+
+    st.write("")
+    st.divider()
+
+    st.markdown("### 🥚 Indikator Produktivitas")
+
+    if total_ayam > 0 and not grafik.empty:
+        jumlah_hari = grafik.index.nunique()
+
+        if jumlah_hari > 0:
+            produktivitas = (
+                telur_baik / (total_ayam * jumlah_hari)
+            ) * 100
+
+            produktivitas = min(produktivitas, 100)
+
+            st.metric(
+                "Rata-rata produksi telur per ayam per hari",
+                f"{produktivitas:.2f}%"
+            )
+
+            st.progress(
+                int(produktivitas)
+            )
+
+            st.caption(
+                "Perhitungan menggunakan total telur baik dibagi "
+                "populasi ayam dikali jumlah hari produksi tercatat."
+            )
+
+    st.success(
+        "Dashboard berhasil menampilkan ringkasan data peternakan."
+    )
 
 
 # ==========================================
@@ -313,53 +486,87 @@ if menu == "🏠 Dashboard":
 # ==========================================
 
 elif menu == "🏡 Data Kandang":
+
     st.subheader("🏡 Data Kandang")
-    df = get_data("SELECT * FROM kandang ORDER BY id_kandang")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    df = get_data(
+        "SELECT * FROM kandang ORDER BY id_kandang"
+    )
+    show_table(df)
+
 
 elif menu == "🐔 Data Ayam":
-    st.subheader("🐔 Data Ayam")
+
+    st.subheader("🐔 Data Populasi Ayam")
+
     df = get_data("""
         SELECT a.*, k.nama_kandang
         FROM ayam a
-        LEFT JOIN kandang k ON a.id_kandang=k.id_kandang
+        LEFT JOIN kandang k
+            ON a.id_kandang=k.id_kandang
         ORDER BY a.id_ayam
     """)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    show_table(df)
+
 
 elif menu == "🌾 Data Pakan":
-    st.subheader("🌾 Data Pakan")
-    df = get_data("SELECT * FROM pakan ORDER BY id_pakan")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    st.subheader("🌾 Manajemen Data Pakan")
+
+    df = get_data(
+        "SELECT * FROM pakan ORDER BY id_pakan"
+    )
+
+    show_table(df)
+
 
 elif menu == "🍽️ Pemberian Pakan":
+
     st.subheader("🍽️ Riwayat Pemberian Pakan")
+
     df = get_data("""
         SELECT pp.*, k.nama_kandang, p.nama_pakan
         FROM pemberian_pakan pp
-        LEFT JOIN kandang k ON pp.id_kandang=k.id_kandang
-        LEFT JOIN pakan p ON pp.id_pakan=p.id_pakan
+        LEFT JOIN kandang k
+            ON pp.id_kandang=k.id_kandang
+        LEFT JOIN pakan p
+            ON pp.id_pakan=p.id_pakan
         ORDER BY pp.tanggal DESC
     """)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    show_table(df)
+
 
 elif menu == "🥚 Produksi Telur":
+
     st.subheader("🥚 Data Produksi Telur")
+
     df = get_data("""
         SELECT p.*, k.nama_kandang
         FROM produksi_telur p
-        LEFT JOIN kandang k ON p.id_kandang=k.id_kandang
+        LEFT JOIN kandang k
+            ON p.id_kandang=k.id_kandang
         ORDER BY p.tanggal DESC
     """)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    show_table(df)
+
 
 elif menu == "👥 Data Pelanggan":
+
     st.subheader("👥 Data Pelanggan")
-    df = get_data("SELECT * FROM pelanggan ORDER BY id_pelanggan")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    df = get_data(
+        "SELECT * FROM pelanggan ORDER BY id_pelanggan"
+    )
+
+    show_table(df)
+
 
 elif menu == "💰 Penjualan":
+
     st.subheader("💰 Data Penjualan")
+
     df = get_data("""
         SELECT p.*, pl.nama_pelanggan
         FROM penjualan p
@@ -367,24 +574,33 @@ elif menu == "💰 Penjualan":
             ON p.id_pelanggan=pl.id_pelanggan
         ORDER BY p.tanggal DESC
     """)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    show_table(df)
+
 
 elif menu == "📊 Pengeluaran":
+
     st.subheader("📊 Data Pengeluaran")
+
     df = get_data("""
         SELECT * FROM pengeluaran
         ORDER BY tanggal DESC
     """)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+
+    show_table(df)
 
 
 # ==========================================
-# 8. HALAMAN LAPORAN
+# 8. LAPORAN
 # ==========================================
 
 elif menu == "📥 Laporan":
 
-    st.subheader("📥 Pusat Download Laporan")
+    st.subheader("📥 Pusat Laporan Peternakan")
+
+    st.caption(
+        "Pilih kategori data untuk melihat dan mengunduh laporan."
+    )
 
     pilihan = {
         "Data Kandang": "SELECT * FROM kandang",
@@ -398,36 +614,42 @@ elif menu == "📥 Laporan":
     }
 
     nama = st.selectbox(
-        "Pilih laporan",
+        "Pilih kategori laporan",
         list(pilihan.keys())
     )
 
     df_laporan = get_data(pilihan[nama])
 
-    st.write("Jumlah data:", len(df_laporan))
-    st.dataframe(
-        df_laporan,
-        use_container_width=True,
-        hide_index=True
+    st.metric(
+        "Jumlah Data",
+        f"{len(df_laporan):,} baris"
     )
+
+    show_table(df_laporan)
 
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.download_button(
             "📄 Download CSV",
-            data=df_laporan.to_csv(index=False).encode("utf-8"),
+            data=df_laporan.to_csv(
+                index=False
+            ).encode("utf-8"),
             file_name=f"{nama.lower().replace(' ', '_')}.csv",
-            mime="text/csv"
+            mime="text/csv",
+            use_container_width=True
         )
 
     with col2:
+
         buffer = io.BytesIO()
 
         with pd.ExcelWriter(
             buffer,
             engine="openpyxl"
         ) as writer:
+
             df_laporan.to_excel(
                 writer,
                 index=False,
@@ -438,7 +660,8 @@ elif menu == "📥 Laporan":
             "📊 Download Excel",
             data=buffer.getvalue(),
             file_name=f"{nama.lower().replace(' ', '_')}.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True
         )
 
 
@@ -449,10 +672,14 @@ elif menu == "📥 Laporan":
 st.divider()
 
 st.markdown("""
-<div style="text-align:center;color:#64748B;
-font-size:12px;padding:10px;">
-    POULTRY FARM MANAGEMENT SYSTEM
+<div style="text-align:center;padding:18px;
+color:#829084;font-size:12px;">
+    <b style="color:#55765B;">
+        POULTRY FARM MANAGEMENT SYSTEM
+    </b>
     <br>
-    Database: PostgreSQL Neon | November 2026
+    Sistem Informasi Manajemen Peternakan Ayam Petelur
+    <br><br>
+    PostgreSQL Neon | Data Periode November 2026
 </div>
 """, unsafe_allow_html=True)
